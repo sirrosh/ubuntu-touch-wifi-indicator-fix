@@ -6,7 +6,7 @@ Fixes the persistent cog/gear icon that replaces the Wi-Fi signal indicator afte
 
 After the first sleep/wake event, Wi-Fi reconnects and works normally, but the network indicator shows a cog instead of signal strength. The cog persists indefinitely until the indicator is restarted.
 
-Observed on 6 December 2026:
+Observed behavior:
 
 - Ordinary manual Wi-Fi disconnect/reconnect does not reproduce the bug.
 - Keeping the Wi-Fi Direct interface `p2p-dev-wlan0` unmanaged did not prevent the cog.
