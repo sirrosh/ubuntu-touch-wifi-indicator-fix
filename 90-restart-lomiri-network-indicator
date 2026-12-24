@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Only react when the ordinary Wi-Fi interface becomes connected.
+[ "$1" = "wlan0" ] || exit 0
+[ "$2" = "up" ] || exit 0
+
+# Allow NetworkManager and Lomiri to settle.
+sleep 5
+
+UID_PHABLET=$(id -u phablet) || exit 1
+
+runuser -u phablet -- env \
+    XDG_RUNTIME_DIR="/run/user/$UID_PHABLET" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID_PHABLET/bus" \
+    systemctl --user restart lomiri-indicator-network.service
+
+logger -t lomiri-network-fix "Restarted network indicator after wlan0 connection"
