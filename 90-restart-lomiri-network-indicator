@@ -4,14 +4,21 @@
 [ "$1" = "wlan0" ] || exit 0
 [ "$2" = "up" ] || exit 0
 
-# Allow NetworkManager and Lomiri to settle.
-sleep 5
+fail() {
+    logger -t lomiri-network-fix -p user.err "$2 (exit status $1)"
+    exit "$1"
+}
 
-UID_PHABLET=$(id -u phablet) || exit 1
+# Allow NetworkManager and Lomiri to settle.
+sleep 5 || fail "$?" "Failed to wait for NetworkManager and Lomiri"
+
+UID_PHABLET=$(id -u phablet) || fail "$?" "Failed to look up the UID for phablet"
 
 runuser -u phablet -- env \
     XDG_RUNTIME_DIR="/run/user/$UID_PHABLET" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID_PHABLET/bus" \
-    systemctl --user restart lomiri-indicator-network.service
+    systemctl --user restart lomiri-indicator-network.service ||
+    fail "$?" "Failed to restart network indicator after wlan0 connection"
 
 logger -t lomiri-network-fix "Restarted network indicator after wlan0 connection"
+exit 0

@@ -47,13 +47,19 @@ Simulate a dispatcher event without disconnecting Wi-Fi:
 
 ```sh
 sudo /etc/NetworkManager/dispatcher.d/90-restart-lomiri-network-indicator wlan0 up
+echo "Dispatcher exit status: $?"
 systemctl --user status lomiri-indicator-network.service --no-pager
 journalctl -t lomiri-network-fix -n 10 --no-pager
 ```
 
 Close and reopen the smart cover, allow Wi-Fi to reconnect, then check whether the correct Wi-Fi icon appears. Inspect the same logs.
 
-The original tested script logs after attempting the restart even if that command fails; check the user service status and actual icon rather than relying solely on the log message.
+For a `wlan0 up` event, look for the latest entry tagged `lomiri-network-fix`:
+
+- `Restarted network indicator after wlan0 connection` appears only when the restart command returns zero. Check the icon separately to confirm that Lomiri displays the signal strength.
+- If the delay, user lookup, or restart fails, the script logs the failed step and its exit status at error priority. It returns that same nonzero status to NetworkManager.
+
+Other events exit silently with status zero.
 
 ## Remove
 
@@ -69,4 +75,4 @@ sudo rm /etc/NetworkManager/dispatcher.d/90-restart-lomiri-network-indicator
 - OTA updates and rollbacks may replace the root filesystem and remove the dispatcher script. Check whether it still exists and reinstall if needed.
 - Other devices or Ubuntu Touch releases have not been tested.
 
-The five-second delay and script are preserved from the successful tablet troubleshooting session.
+The event filter, five-second delay, and restart command are unchanged from the version tested on the tablet.
